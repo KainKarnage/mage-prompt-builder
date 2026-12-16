@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>Mage Prompt Builder</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #101016;
+      --accent: #b69aff;
+      --border: #393843;
+      --muted: #a4a1b4;
+      --gutter: clamp(18px, 5vw, 72px);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      height: 100vh;
+      height: 100dvh;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      background: var(--page);
+      color: #f6f5fc;
+      font: 16px/1.45 system-ui, sans-serif;
+    }
+
+    /* The fields scroll independently, keeping the output at the bottom. */
+    main { overflow-y: auto; scroll-padding: 18px; }
+    .wrap { width: min(1160px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+    h1, h2, p { margin: 0; }
+    h1, h2, label, button { display: flex; align-items: center; gap: 10px; }
+    h1 { font-size: clamp(28px, 3vw, 36px); letter-spacing: -.04em; gap: 14px; line-height: 1.2; }
+    h2 { font-size: 21px; letter-spacing: -.025em; }
+    .icon {
+      flex: none;
+      width: 21px;
+      height: 21px;
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    header {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background: #181525;
+      border-bottom: 1px solid #342b4b;
+    }
+    header .wrap { padding-block: clamp(24px, 4.2vh, 48px); }
+    header p { margin-top: 10px; color: #c3bfd2; }
+    .wand { width: 1.12em; height: 1.12em; }
+    .landscape {
+      position: absolute;
+      z-index: -1;
+      right: max(-4%, 50% - 860px);
+      bottom: 0;
+      height: 100%;
+      width: auto;
+      mask-image: linear-gradient(to right, transparent, black 42%, black 94%, transparent);
+    }
+
+    .toolbar, .prompt-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .toolbar { margin: clamp(12px, 2.4vh, 28px) 0 clamp(12px, 2vh, 24px); }
+    button {
+      flex: none;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: var(--accent);
+      color: #201335;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 650;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    button .icon { width: 18px; height: 18px; stroke: currentColor; }
+    #clear { background: transparent; border-color: var(--border); color: #d4d1e0; }
+    button:hover, #clear:hover { filter: brightness(1.12); border-color: var(--accent); }
+    button:active { transform: translateY(1px); }
+    button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+
+    .fields, .prompts { display: grid; column-gap: clamp(18px, 2vw, 30px); }
+    .fields {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: clamp(18px, 3vh, 34px);
+      padding-bottom: 32px;
+    }
+    label { font-weight: 600; letter-spacing: -.01em; }
+    textarea {
+      display: block;
+      width: 100%;
+      height: clamp(74px, 10.2vh, 122px);
+      margin-top: 10px;
+      resize: none;
+      padding: 13px 15px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #1b1b24;
+      color: inherit;
+      font: inherit;
+      line-height: 1.45;
+    }
+    textarea::placeholder { color: var(--muted); opacity: 1; }
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px #b69aff24;
+    }
+
+    .output {
+      max-height: 46dvh;
+      overflow-y: auto;
+      padding: 20px 0 max(24px, env(safe-area-inset-bottom));
+      border-top: 1px solid #4a3c65;
+      background: #1c1929;
+      box-shadow: 0 -8px 24px #08071030;
+    }
+    .prompts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .output label { font-size: 18px; }
+    .output textarea { background: #121119; border-color: #433c55; height: clamp(84px, 11vh, 124px); }
+    .output textarea:focus { border-color: var(--accent); }
+    .live {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      letter-spacing: .02em;
+      color: #c7adff;
+      background: #35294e;
+      padding: 3px 9px;
+      border-radius: 100px;
+    }
+    .live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    #message {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: 92%;
+      padding: 10px 16px;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      background: #302740;
+      box-shadow: 0 4px 16px #0006;
+      pointer-events: none;
+    }
+    #message:empty { display: none; }
+
+    @media (max-width: 1100px) {
+      .landscape {
+        right: 13%;
+        transform: translateX(32%);
+        mask-image: linear-gradient(to right, transparent 25%, black 65%);
+      }
+    }
+    @media (max-width: 859px) {
+      .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .fields > div:last-child { grid-column: 1 / -1; }
+      header p { max-width: 320px; }
+      .landscape { right: 16%; mask-image: linear-gradient(to right, transparent 38%, black 68%); }
+      .output label { font-size: 16px; gap: 7px; }
+      button { padding-inline: 12px; }
+    }
+    @media (max-width: 680px) {
+      h1 { font-size: clamp(21px, 5.4vw, 27px); gap: 8px; }
+      header .wrap { padding-block: 24px; }
+      header p { font-size: 14px; max-width: 230px; }
+      .landscape { mask-image: linear-gradient(to right, transparent 49%, black 68%); }
+      .prompts { grid-template-columns: 1fr; row-gap: 10px; }
+      .output { padding-block: 10px max(14px, env(safe-area-inset-bottom)); }
+      .output textarea { margin-top: 5px; height: 64px; padding: 8px 12px; }
+      .toolbar { margin-block: 12px; }
+      h2 { font-size: 19px; }
+    }
+    @media (max-width: 560px) {
+      .fields { grid-template-columns: minmax(0, 1fr); }
+      .landscape { mask-image: linear-gradient(to right, transparent 55%, black 68%); }
+    }
+    @media (max-height: 875px) {
+      header .wrap { padding-block: 22px; }
+      .toolbar { margin-block: 12px; }
+      .fields { row-gap: 16px; padding-bottom: 20px; }
+      .output { padding-block: 12px; }
+    }
+    @media (min-width: 681px) and (max-width: 859px) {
+      header .wrap { padding-block: clamp(20px, 2.5vh, 32px); }
+      .toolbar { margin-block: 1.4vh; }
+      .fields { row-gap: 1.6vh; padding-bottom: 20px; }
+      .fields textarea { height: clamp(74px, 10vh - 28px, 112px); }
+      .output { padding-block: 16px; }
+      .output textarea { height: clamp(80px, 9vh, 116px); }
+    }
+    @media (max-height: 570px) {
+      .output { padding-block: 6px; }
+      .output textarea { height: 60px; margin-top: 4px; padding: 5px 10px; }
+      .output label { font-size: 16px; }
+    }
+    @media (max-width: 360px), (min-width: 681px) and (max-width: 745px) {
+      .live { display: none; }
+    }
+    @media (max-width: 360px) {
+      .landscape { right: 12%; mask-image: linear-gradient(to right, transparent 60%, black 68%); }
+      h1 { font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="copy-icon">
+        <rect x="8" y="8" width="13" height="13" rx="2.5"/>
+        <path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/>
+      </g>
+    </defs>
+  </svg>
+  <main>
+    <header>
+      <!-- Decorative moonlit landscape. All the artwork lives in this file. -->
+      <svg class="landscape" viewBox="0 0 900 180" aria-hidden="true">
+        <defs>
+          <radialGradient id="sky" cx="68%" cy="70%" r="68%" gradientTransform="translate(0 -1.4) scale(1 3)">
+            <stop stop-color="#b893fb"/><stop offset=".34" stop-color="#63449d"/>
+            <stop offset=".7" stop-color="#332457"/><stop offset="1" stop-color="#181525"/>
+          </radialGradient>
+          <linearGradient id="moon" x2="0" y2="1">
+            <stop stop-color="#fffaff"/><stop offset="1" stop-color="#d0acff"/>
+          </linearGradient>
+          <path id="pine" d="M0 0 -4 14 -2 13 -8 24 -5 23 -12 36 -7 34 -15 47 -2 44 -2 51 2 51 2 44 15 47 7 34 12 36 5 23 8 24 2 13 4 14Z"/>
+          <g id="grove">
+            <use href="#pine" transform="translate(1 15) scale(.7)"/>
+            <use href="#pine" x="14"/><use href="#pine" transform="translate(31 22) scale(.6)"/>
+            <use href="#pine" transform="translate(44 9) scale(.85)"/>
+          </g>
+          <path id="star" d="M0 -6 1 -1 5 0 1 1 0 6 -1 1 -5 0 -1 -1Z"/>
+          <pattern id="stars" width="181" height="79" patternUnits="userSpaceOnUse" fill="#ece3ff">
+            <circle cx="134" cy="29" r="1.2"/><circle cx="24" cy="43" r=".8"/>
+            <circle cx="49" cy="29" r=".8"/><circle cx="88" cy="12" r=".9"/>
+            <circle cx="2" cy="68" r="1"/><circle cx="67" cy="61" r="1.2"/>
+            <circle cx="98" cy="38" r=".65"/><circle cx="127" cy="71" r=".8"/>
+            <circle cx="169" cy="17" r=".7"/><circle cx="151" cy="51" r=".8"/>
+          </pattern>
+        </defs>
+        <path fill="url(#sky)" d="M0 0H900V180H0z"/>
+        <path fill="url(#stars)" opacity=".68" d="M60 0H900V135H60z"/>
+        <g fill="#e7d5ff">
+          <use href="#star" x="336" y="52"/><use href="#star" x="507" y="58"/>
+          <use href="#star" x="698" y="32"/><use href="#star" x="770" y="62"/>
+          <path d="M383 56 474 16 385 57Z"/>
+        </g>
+        <circle cx="613" cy="79" r="58" fill="#ead6ff" opacity=".1"/>
+        <circle cx="613" cy="79" r="53" fill="url(#moon)"/>
+        <path fill="#d1afff" opacity=".4" d="M324 86 448 81 425 77 538 84ZM630 76 694 70 680 67 775 71ZM456 110 586 101 550 110Z"/>
+        <path fill="#8261be" d="M180 147 354 98 374 100 415 83 438 87 483 72 505 86 513 85 551 108 580 115 652 104 721 77 736 85 796 57 900 84V180H180Z"/>
+        <path fill="#b996f1" d="m483 72 22 14 8-1 38 23-32-12-19-11 4 6ZM721 77l-16 17 18-9 13 0ZM415 83l23 4-12 5Z"/>
+        <path fill="#523984" d="M120 120 265 79 312 98 325 93 393 121 470 101 485 108 506 104 551 119 576 124 697 93 750 106 820 68 900 48V180H120Z"/>
+        <path fill="#322459" d="M0 102 165 91 303 127 355 112 404 124 447 119 543 147 720 116 778 90 793 92 900 64V180H0Z"/>
+        <g fill="#241a44">
+          <use href="#grove" x="319" y="102"/><use href="#grove" x="368" y="115"/>
+          <use href="#grove" x="411" y="125"/><use href="#grove" x="456" y="137"/>
+          <use href="#grove" x="697" y="95"/><use href="#grove" x="737" y="80"/>
+          <path d="M0 119 338 136 529 158 625 151 772 105 900 96V180H0Z"/>
+        </g>
+        <g fill="#130f25">
+          <path d="M0 140 350 152 446 169 495 171 544 154 550 145 574 138 577 132 612 126 638 131 667 142 720 137 820 100 900 90V180H0Z"/>
+          <use href="#grove" transform="translate(269 77) scale(2)"/>
+          <use href="#grove" transform="translate(375 117) scale(1.35)"/>
+          <use href="#grove" x="676" y="111"/>
+          <use href="#grove" transform="translate(742 55) scale(1.8)"/>
+          <use href="#grove" transform="translate(825 7) scale(2.7)"/>
+          <!-- The mage and staff -->
+          <path d="m600 130 5-19-3-13-8 5-7-5 1-5 6 2 10-12 4-2-3-9h14l-1 9 6 4 8 15q7 12 25 17l-13 3 6 5-24-2 3 8-11-1-6-18-5 18Z"/>
+          <path d="M586 74q10-5 15-11l7-18 16-5-9 8 9 16 12 6q-16 6-50 4Z"/>
+          <path d="m617 82q14 4 22 0t21 2q-9-1-16 3t-22 1Z"/>
+          <path stroke="#130f25" stroke-width="2.6" d="m591 134-4-52m0 5-5-8m5 8 4-10"/>
+        </g>
+        <path fill="#6d529e" d="m601 64 7-17 9-4-6 5-5 15-13 9Zm17 21 8 15 18 16-19-11ZM575 138l3-5 21-4Z"/>
+        <circle cx="586" cy="76" r="6" fill="#b389fc" opacity=".5"/>
+        <use href="#star" x="586" y="76" fill="white"/>
+      </svg>
+      <div class="wrap">
+        <h1>
+          <svg class="icon wand" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m3 18 12-12 3 3L6 21a1 1 0 0 1-1.5 0L3 19.5A1 1 0 0 1 3 18ZM12 9l3 3M6 2v6M3 5h6M20 13v6M17 16h6M20 1v4M18 3h4"/>
+          </svg>
+          Mage Prompt Builder
+        </h1>
+        <p>Separate tags with commas. Empty fields are skipped.</p>
+      </div>
+    </header>
+
+    <section class="wrap" aria-labelledby="fields-title">
+      <div class="toolbar">
+        <h2 id="fields-title">Prompt fields</h2>
+        <button id="clear" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m3 13 10-10a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3L11 21H8l-5-5a2 2 0 0 1 0-3ZM8 8l8 8M10 21h11"/>
+          </svg>
+          Clear all
+        </button>
+      </div>
+      <div class="fields">
+        <div>
+          <label for="subject">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="7.5" r="4.5"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>
+            </svg>
+            Subject
+          </label>
+          <textarea id="subject" placeholder="lone mage, traveler"></textarea>
+        </div>
+        <div>
+          <label for="face">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.5"/><path d="M8.5 9v1M15.5 9v1M8.5 14.5q3.5 4 7 0"/>
+            </svg>
+            Face and body
+          </label>
+          <textarea id="face" placeholder="green eyes, freckles"></textarea>
+        </div>
+        <div>
+          <label for="hair">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 13C6 12 6 3 13 3c5 0 8 4 8 9M2 18c8-1 6-11 12-11 4 0 3 10 8 10M4 21c8-1 9-10 9-10s1 8 6 10"/>
+            </svg>
+            Hair
+          </label>
+          <textarea id="hair" placeholder="long hair, silver hair"></textarea>
+        </div>
+        <div>
+          <label for="clothing">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 3a4 4 0 0 0 8 0l6.5 3-2 6L18 11v10H6V11l-2.5 1-2-6Z"/>
+            </svg>
+            Clothing
+          </label>
+          <textarea id="clothing" placeholder="hooded cloak, leather boots"></textarea>
+        </div>
+        <div>
+          <label for="pose">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="14" cy="4" r="2"/><path d="m4 12 3-4 5-1 4 5 5-1M12 7l-3 7 6 2 2 6M9 14l-3 6H2"/>
+            </svg>
+            Pose and action
+          </label>
+          <textarea id="pose" placeholder="standing, holding a staff"></textarea>
+        </div>
+        <div>
+          <label for="setting">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="17.5" cy="5.5" r="2.5"/><path d="m2 20 7-14 7 14ZM14 16l3-5 5 9h-6M6 12l3 2 2-2"/>
+            </svg>
+            Setting
+          </label>
+          <textarea id="setting" placeholder="mountains, pine forest"></textarea>
+        </div>
+        <div>
+          <label for="lighting">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>
+            </svg>
+            Lighting
+          </label>
+          <textarea id="lighting" placeholder="moonlight, rim lighting"></textarea>
+        </div>
+        <div>
+          <label for="style">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M22 12a10 10 0 1 0-10 10c5 0-.5-6 4-6h2a4 4 0 0 0 4-4Z"/>
+              <path stroke-width="2.8" d="M6.5 13v.1M8 8.5v.1M13 6.5v.1M17.5 10v.1"/>
+            </svg>
+            Style
+          </label>
+          <textarea id="style" placeholder="fantasy art, watercolor"></textarea>
+        </div>
+        <div>
+          <label for="framing">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 9V5a2 2 0 0 1 2-2h4m6 0h4a2 2 0 0 1 2 2v4m0 6v4a2 2 0 0 1-2 2h-4m-6 0H5a2 2 0 0 1-2-2v-4"/>
+              <rect x="7" y="8" width="10" height="8" rx="1"/>
+            </svg>
+            Framing
+          </label>
+          <textarea id="framing" placeholder="wide shot, low angle"></textarea>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="output" aria-label="Live output">
+    <div class="wrap prompts">
+      <div>
+        <div class="prompt-heading">
+          <label for="positive">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.5"/><path d="M8 12h8m-4-4v8"/>
+            </svg>
+            Positive prompt <span class="live" aria-hidden="true">Live</span>
+          </label>
+          <button type="button" data-copy="positive" aria-label="Copy positive prompt">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#copy-icon"/></svg>
+            Copy
+          </button>
+        </div>
+        <textarea id="positive" readonly placeholder="Your prompt will appear here as you type."></textarea>
+      </div>
+      <div>
+        <div class="prompt-heading">
+          <label for="negative">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.5"/><path d="M8 12h8"/>
+            </svg>
+            Negative prompt
+          </label>
+          <button type="button" data-copy="negative" aria-label="Copy negative prompt">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#copy-icon"/></svg>
+            Copy
+          </button>
+        </div>
+        <textarea id="negative" placeholder="Add tags to exclude, e.g. blur, watermark"></textarea>
+      </div>
+    </div>
+    <div id="message" role="status"></div>
+  </section>
+
+  <script>
+    const fields = document.querySelectorAll('.fields textarea');
+    const positive = document.getElementById('positive');
+    const negative = document.getElementById('negative');
+    const message = document.getElementById('message');
+    let messageTimer;
+
+    // Read the fields in page order. Discard empty tags, even between commas.
+    function updatePrompt() {
+      const tags = [];
+      for (const field of fields) {
+        for (const tag of field.value.split(',')) {
+          if (tag.trim()) tags.push(tag.trim());
+        }
+      }
+      positive.value = tags.join(', ');
+    }
+
+    for (const field of fields) {
+      field.addEventListener('input', updatePrompt);
+    }
+
+    function showMessage(text) {
+      clearTimeout(messageTimer);
+      message.textContent = text;
+      messageTimer = setTimeout(() => message.textContent = '', 2400);
+    }
+
+    async function copyPrompt(id) {
+      const box = document.getElementById(id);
+      if (!box.value.trim()) {
+        showMessage('The ' + id + ' prompt is empty.');
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(box.value);
+      } catch {
+        // Local files and some browsers restrict the Clipboard API.
+        box.focus();
+        box.select();
+        if (!document.execCommand('copy')) {
+          showMessage('Text selected. Use your device’s Copy command.');
+          return;
+        }
+      }
+      showMessage(id === 'positive' ? 'Positive prompt copied.' : 'Negative prompt copied.');
+    }
+
+    for (const button of document.querySelectorAll('[data-copy]')) {
+      button.addEventListener('click', () => copyPrompt(button.dataset.copy));
+    }
+
+    document.getElementById('clear').addEventListener('click', () => {
+      const hasText = negative.value || Array.from(fields).some(field => field.value);
+      if (hasText && confirm('Clear all fields and both prompts?')) {
+        for (const field of fields) field.value = '';
+        negative.value = '';
+        updatePrompt();
+      }
+    });
+  </script>
+</body>
+</html>
