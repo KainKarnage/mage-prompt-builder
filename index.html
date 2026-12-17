@@ -15,6 +15,7 @@
     }
 
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body {
       margin: 0;
       height: 100vh;
@@ -88,8 +89,9 @@
       touch-action: manipulation;
     }
     button .icon { width: 18px; height: 18px; stroke: currentColor; }
-    #clear { background: transparent; border-color: var(--border); color: #d4d1e0; }
-    button:hover, #clear:hover { filter: brightness(1.12); border-color: var(--accent); }
+    .secondary { background: transparent; border-color: var(--border); color: #d4d1e0; }
+    button:disabled { opacity: .5; cursor: default; }
+    button:enabled:hover { filter: brightness(1.12); border-color: var(--accent); }
     button:active { transform: translateY(1px); }
     button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 
@@ -100,7 +102,7 @@
       padding-bottom: 32px;
     }
     label { font-weight: 600; letter-spacing: -.01em; }
-    textarea {
+    textarea, select, input:not([type="checkbox"]) {
       display: block;
       width: 100%;
       height: clamp(74px, 10.2vh, 122px);
@@ -114,11 +116,102 @@
       font: inherit;
       line-height: 1.45;
     }
-    textarea::placeholder { color: var(--muted); opacity: 1; }
-    textarea:focus {
+    input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+    textarea:focus, select:focus, input:not([type="checkbox"]):focus {
       outline: none;
       border-color: var(--accent);
       box-shadow: 0 0 0 3px #b69aff24;
+    }
+
+    /* Model picker and card editor */
+    select, input:not([type="checkbox"]) {
+      min-width: 0;
+      height: 48px;
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
+    select { cursor: pointer; text-overflow: ellipsis; }
+    .picker {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .picker label { font-size: 18px; margin-right: 6px; }
+    .picker select { margin: 0; }
+    #new-model { color: #d8c8ff; background: #302544; border-color: #645086; }
+    #settings, #storage-warning {
+      margin-top: 10px;
+      font-size: 15px;
+      overflow-wrap: anywhere;
+      color: #d4cde6;
+    }
+    #settings strong { color: var(--accent); margin-right: 8px; }
+    #settings-note { white-space: pre-wrap; }
+    #storage-warning:empty { display: none; }
+    dialog {
+      width: min(660px, 94vw);
+      max-width: none;
+      max-height: none;
+      padding: 0;
+      background: #15141e;
+      color: inherit;
+      border: 1px solid #49415d;
+      border-radius: 18px;
+      box-shadow: 0 20px 70px #0009;
+    }
+    dialog::backdrop { background: #08070ed9; }
+    #model-form { display: flex; flex-direction: column; max-height: 94dvh; }
+    .card-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 22px;
+    }
+    .card-bar h2 { flex: 1; }
+    #close-card { width: 46px; border: 0; }
+    #delete-model { border: 0; padding-inline: 4px; }
+    #cancel-card { margin-left: auto; }
+    .card-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      padding: 18px 22px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border-block: 1px solid var(--border);
+    }
+    .card-fields textarea { height: 76px; }
+    .full { grid-column: 1 / -1; }
+    .recipe { background: #282038; padding: 12px 15px; border-radius: 10px; }
+    .recipe strong { color: #c8afff; font-size: 15px; }
+    #recipe-text { margin-top: 4px; overflow-wrap: anywhere; }
+    #noob-options:not([hidden]) {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      gap: 6px 20px;
+    }
+    #year { width: 84px; margin: 0; }
+    .check { cursor: pointer; min-height: 46px; }
+    input[type="checkbox"] { margin: 0; width: 21px; height: 21px; accent-color: var(--accent); }
+    @media (max-width: 680px) {
+      .picker { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px 0; }
+      .picker select { grid-column: 1 / -1; }
+      .picker button { padding-inline: 6px; }
+    }
+    @media (max-width: 560px) {
+      dialog { width: 100%; border: 0; border-radius: 0; }
+      #model-form { height: 100dvh; max-height: none; }
+      .card-bar { padding: 8px 12px; gap: 6px; }
+      .card-bar button { padding-inline: 9px; }
+      .card-fields { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px; }
+    }
+    @media (max-width: 360px) {
+      .card-bar button, .picker button { font-size: 14px; padding-inline: 6px; gap: 4px; }
     }
 
     .output {
@@ -197,13 +290,37 @@
       .fields { row-gap: 16px; padding-bottom: 20px; }
       .output { padding-block: 12px; }
     }
+    /* Keep the nine fields in view on common tablet sizes with the picker above. */
+    @media (min-width: 681px) {
+      header .wrap { padding-block: clamp(15px, 5vh - 24px, 38px); }
+      .toolbar { margin-block: clamp(8px, 3vh - 16px, 22px); }
+      .fields { row-gap: clamp(12px, 3vh - 11px, 28px); padding-bottom: 16px; }
+      .fields textarea {
+        height: clamp(60px, 14vh - 48px, 115px);
+        padding-block: clamp(5px, 3vh - 17px, 13px);
+        margin-top: 7px;
+      }
+      .output { padding-block: clamp(12px, 3vh - 12px, 22px); }
+      .output textarea { height: clamp(76px, 10vh, 110px); padding-block: 10px; }
+    }
     @media (min-width: 681px) and (max-width: 859px) {
-      header .wrap { padding-block: clamp(20px, 2.5vh, 32px); }
-      .toolbar { margin-block: 1.4vh; }
+      header .wrap { padding-block: clamp(12px, 4vh - 29px, 30px); }
+      .toolbar { margin-block: 1vh; }
       .fields { row-gap: 1.6vh; padding-bottom: 20px; }
-      .fields textarea { height: clamp(74px, 10vh - 28px, 112px); }
-      .output { padding-block: 16px; }
-      .output textarea { height: clamp(80px, 9vh, 116px); }
+      .fields textarea { height: clamp(60px, 12vh - 62px, 112px); padding-block: clamp(5px, 4vh - 35px, 13px); }
+      .output textarea { height: clamp(74px, 8vh, 116px); }
+    }
+    @media (max-height: 880px) {
+      .card-fields { gap: 12px 16px; padding-block: 12px; }
+      .card-fields textarea { height: 64px; padding-block: 7px; }
+      .card-fields textarea, .card-fields select, .card-fields input:not([type="checkbox"]) { margin-top: 6px; }
+      .card-bar { padding-block: 8px; }
+      .recipe { padding-block: 8px; }
+    }
+    @media (max-width: 680px) and (max-height: 730px) {
+      .output { padding-block: 6px; }
+      .prompts { row-gap: 4px; }
+      #settings { margin-top: 4px; font-size: 14px; }
     }
     @media (max-height: 570px) {
       .output { padding-block: 6px; }
@@ -303,10 +420,30 @@
       </div>
     </header>
 
+    <section class="wrap picker" aria-label="Model picker">
+      <label for="model">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/>
+        </svg>
+        Model
+      </label>
+      <select id="model"><option value="">No model</option></select>
+      <button id="new-model" type="button">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+        New model
+      </button>
+      <button id="edit-model" class="secondary" type="button" disabled>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m4 15 12-12a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-6 1ZM14 5l5 5"/>
+        </svg>
+        Edit model
+      </button>
+    </section>
+
     <section class="wrap" aria-labelledby="fields-title">
       <div class="toolbar">
         <h2 id="fields-title">Prompt fields</h2>
-        <button id="clear" type="button">
+        <button id="clear" class="secondary" type="button">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="m3 13 10-10a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3L11 21H8l-5-5a2 2 0 0 1 0-3ZM8 8l8 8M10 21h11"/>
           </svg>
@@ -434,8 +571,68 @@
         <textarea id="negative" placeholder="Add tags to exclude, e.g. blur, watermark"></textarea>
       </div>
     </div>
+    <p class="wrap" id="settings" hidden><strong>Recommended settings</strong><span id="settings-note"></span></p>
+    <p class="wrap" id="storage-warning" role="alert"></p>
     <div id="message" role="status"></div>
   </section>
+
+  <dialog id="card" aria-labelledby="card-title">
+    <form id="model-form" autocomplete="off">
+      <div class="card-bar">
+        <h2 id="card-title">New model</h2>
+        <button id="close-card" class="secondary" type="button" aria-label="Close without saving">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>
+        </button>
+      </div>
+      <div class="card-fields">
+        <div>
+          <label for="model-name">Model name</label>
+          <input id="model-name" name="name" required pattern=".*\S.*" title="Enter a model name" placeholder="e.g. Moonlit Forest">
+        </div>
+        <div>
+          <label for="model-type">Model type</label>
+          <select id="model-type" name="type"></select>
+        </div>
+        <div class="recipe full">
+          <strong>Default quality tags</strong>
+          <p id="recipe-text" aria-live="polite"></p>
+          <div id="noob-options" hidden>
+            <label class="check"><input name="veryAwa" type="checkbox">very awa</label>
+            <label class="check"><input name="useYear" type="checkbox">Year tag</label>
+            <input id="year" name="year" aria-label="Year" inputmode="numeric" pattern="[0-9]{4}" required
+                   title="Enter a four-digit year" value="2024" maxlength="4" disabled>
+          </div>
+        </div>
+        <div>
+          <label for="triggers">Trigger words</label>
+          <textarea id="triggers" name="triggers" placeholder="Tags from the model author"></textarea>
+        </div>
+        <div>
+          <label for="extra">Extra quality tags</label>
+          <textarea id="extra" name="extra" placeholder="e.g. highly detailed"></textarea>
+        </div>
+        <div>
+          <label for="default-negative">Default negative prompt</label>
+          <textarea id="default-negative" name="negative" placeholder="e.g. blur, watermark"></textarea>
+        </div>
+        <div>
+          <label for="recommended">Recommended settings</label>
+          <textarea id="recommended" name="settings" placeholder="e.g. CFG 5, 28 steps, Euler a"></textarea>
+        </div>
+        <div class="full">
+          <label for="civitai">CivitAI link (optional)</label>
+          <input id="civitai" name="link" type="url" placeholder="https://civitai.com/models/…">
+        </div>
+        <label class="check"><input type="checkbox" name="vPred">V-Pred</label>
+        <label class="check"><input type="checkbox" name="longPrompt">Long prompt</label>
+      </div>
+      <div class="card-bar">
+        <button id="delete-model" class="secondary" type="button" hidden>Delete model</button>
+        <button id="cancel-card" class="secondary" type="button">Cancel</button>
+        <button type="submit">Save model</button>
+      </div>
+    </form>
+  </dialog>
 
   <script>
     const fields = document.querySelectorAll('.fields textarea');
@@ -444,20 +641,221 @@
     const message = document.getElementById('message');
     let messageTimer;
 
-    // Read the fields in page order. Discard empty tags, even between commas.
-    function updatePrompt() {
-      const tags = [];
-      for (const field of fields) {
-        for (const tag of field.value.split(',')) {
-          if (tag.trim()) tags.push(tag.trim());
-        }
-      }
-      positive.value = tags.join(', ');
+    const picker = document.getElementById('model');
+    const editButton = document.getElementById('edit-model');
+    const card = document.getElementById('card');
+    const form = document.getElementById('model-form');
+    const controls = form.elements;
+    const deleteButton = document.getElementById('delete-model');
+    const storageWarning = document.getElementById('storage-warning');
+
+    // Keep the model recipes together. Anima has no automatic quality tags.
+    const standard = 'masterpiece, best quality, absurdres';
+    const recipes = {
+      'SDXL Plus': standard,
+      SDXL: standard,
+      Pony: 'score_9, score_8_up, score_7_up',
+      Illustrious: standard,
+      NoobAI: 'masterpiece, best quality',
+      Anima: ''
+    };
+    for (const type of Object.keys(recipes)) {
+      controls.type.add(new Option(type, type));
     }
 
-    for (const field of fields) {
-      field.addEventListener('input', updatePrompt);
+    function qualityTags(model) {
+      const tags = [recipes[model.type]];
+      if (model.type === 'NoobAI') {
+        if (model.veryAwa) tags.push('very awa');
+        if (model.useYear && model.year) tags.push('year ' + model.year);
+      }
+      return tags.join(', ');
     }
+
+    function escapeAnima(text) {
+      // Keep already escaped parentheses intact when pasting or reloading.
+      return text.replace(/(?<!\\)[()]/g, '\\$&');
+    }
+
+    // Save the small working prompt separately from the collection of cards.
+    const modelsKey = 'magePromptBuilder.models.v1';
+    const promptKey = 'magePromptBuilder.prompt.v1';
+    let models = [];
+    let selected = null;
+    let storageReadable = true;
+
+    function persist(key, value) {
+      if (!storageReadable) return;
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        storageWarning.textContent = 'Chrome could not save changes. Check site storage before leaving this page.';
+      }
+    }
+
+    function savePrompt() {
+      const inputs = {};
+      for (const field of fields) inputs[field.id] = field.value;
+      persist(promptKey, {
+        modelId: selected?.id,
+        inputs,
+        negative: negative.value,
+        draft: card.open ? readCard() : undefined
+      });
+    }
+
+    // Read tags in spec order, ignoring empty entries between commas.
+    function updatePrompt() {
+      const parts = selected ? [selected.triggers, qualityTags(selected), selected.extra] : [];
+      for (const field of fields) parts.push(field.value);
+      const text = parts.join(',').split(',').map(tag => tag.trim()).filter(Boolean).join(', ');
+      positive.value = selected?.type === 'Anima' ? escapeAnima(text) : text;
+    }
+
+    function selectModel(id, negativeText) {
+      selected = models.find(model => model.id === id);
+      picker.value = selected?.id ?? '';
+      editButton.disabled = !selected;
+      const text = negativeText ?? selected?.negative ?? '';
+      negative.value = selected?.type === 'Anima' ? escapeAnima(text) : text;
+      document.getElementById('settings').hidden = !selected?.settings.trim();
+      document.getElementById('settings-note').textContent = selected?.settings ?? '';
+      updatePrompt();
+    }
+
+    function refreshPicker() {
+      picker.options.length = 1;
+      for (const model of models) {
+        picker.add(new Option(model.name + ' — ' + model.type, model.id));
+      }
+    }
+
+    picker.addEventListener('change', () => {
+      selectModel(picker.value);
+      savePrompt();
+    });
+
+    document.querySelector('.fields').addEventListener('input', () => {
+      updatePrompt();
+      savePrompt();
+    });
+    negative.addEventListener('input', () => {
+      if (selected?.type === 'Anima') {
+        const text = negative.value;
+        const escaped = escapeAnima(text);
+        if (text !== escaped) {
+          const caret = escapeAnima(text.slice(0, negative.selectionStart)).length;
+          negative.value = escaped;
+          negative.setSelectionRange(caret, caret);
+        }
+      }
+      savePrompt();
+    });
+
+    // Edit a draft, keeping the saved card unchanged until Save model.
+    function readCard() {
+      const draft = { id: form.dataset.id };
+      for (const control of controls) {
+        if (!control.name) continue;
+        draft[control.name] = control.type === 'checkbox' ? control.checked : control.value;
+      }
+      return draft;
+    }
+
+    function previewRecipe() {
+      const noob = controls.type.value === 'NoobAI';
+      document.getElementById('noob-options').hidden = !noob;
+      controls.year.disabled = !noob || !controls.useYear.checked;
+      document.getElementById('recipe-text').textContent = qualityTags(readCard()) ||
+        'No default tags. Anima escapes literal parentheses in both prompts.';
+    }
+
+    function openCard(draft = {}) {
+      form.reset();
+      form.dataset.id = draft.id ?? '';
+      for (const control of controls) {
+        if (!control.name || !Object.hasOwn(draft, control.name)) continue;
+        if (control.type === 'checkbox') control.checked = draft[control.name];
+        else control.value = draft[control.name];
+      }
+      document.getElementById('card-title').textContent = draft.id ? 'Edit model' : 'New model';
+      deleteButton.hidden = !draft.id;
+      previewRecipe();
+      card.showModal();
+      document.querySelector('.card-fields').scrollTop = 0;
+    }
+
+    function closeCard() {
+      card.close();
+      // Discard the draft immediately, even if the page reloads before the close event.
+      savePrompt();
+    }
+
+    document.getElementById('new-model').addEventListener('click', () => openCard());
+    editButton.addEventListener('click', () => openCard(selected));
+    document.getElementById('cancel-card').addEventListener('click', closeCard);
+    document.getElementById('close-card').addEventListener('click', closeCard);
+    card.addEventListener('cancel', event => {
+      event.preventDefault();
+      closeCard();
+    });
+    form.addEventListener('input', () => {
+      previewRecipe();
+      savePrompt();
+    });
+
+    function applyModels(id, negativeText) {
+      persist(modelsKey, models);
+      refreshPicker();
+      selectModel(id, negativeText);
+      closeCard();
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const model = readCard();
+      model.name = model.name.trim();
+      let keepNegative;
+      if (model.id) {
+        // Editing an unrelated setting should not erase a custom negative prompt.
+        if (model.negative === selected.negative && model.type === selected.type) {
+          keepNegative = negative.value;
+        }
+        models = models.map(item => item.id === model.id ? model : item);
+      } else {
+        model.id = crypto.randomUUID?.() ?? String(Date.now());
+        models.push(model);
+      }
+      applyModels(model.id, keepNegative);
+    });
+
+    deleteButton.addEventListener('click', () => {
+      if (!confirm('Delete “' + selected.name + '” from this browser?')) return;
+      models = models.filter(model => model.id !== selected.id);
+      applyModels('');
+    });
+
+    function restore() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(modelsKey) ?? '[]');
+        const prompt = JSON.parse(localStorage.getItem(promptKey) ?? '{}');
+        if (!Array.isArray(saved) || !saved.every(model => model?.id &&
+          Object.hasOwn(recipes, model.type) && typeof model.settings === 'string')) {
+          throw new Error('Invalid model cards');
+        }
+        models = saved;
+        refreshPicker();
+        for (const field of fields) field.value = prompt.inputs?.[field.id] ?? '';
+        selectModel(prompt.modelId, prompt.negative);
+        if (prompt.draft && (!prompt.draft.id || prompt.draft.id === selected?.id)) {
+          openCard(prompt.draft);
+        }
+      } catch {
+        storageReadable = false;
+        storageWarning.textContent = 'Could not read browser storage. Changes will only last until you leave this page.';
+      }
+    }
+    restore();
 
     function showMessage(text) {
       clearTimeout(messageTimer);
@@ -491,11 +889,11 @@
     }
 
     document.getElementById('clear').addEventListener('click', () => {
-      const hasText = negative.value || Array.from(fields).some(field => field.value);
-      if (hasText && confirm('Clear all fields and both prompts?')) {
+      const hasText = selected || negative.value || Array.from(fields).some(field => field.value);
+      if (hasText && confirm('Clear the fields and both prompts? Your saved models will stay.')) {
         for (const field of fields) field.value = '';
-        negative.value = '';
-        updatePrompt();
+        selectModel('');
+        savePrompt();
       }
     });
   </script>
