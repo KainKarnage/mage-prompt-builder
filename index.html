@@ -136,12 +136,34 @@
       grid-template-columns: auto minmax(0, 1fr) auto auto;
       align-items: center;
       gap: 12px;
-      padding: 13px 0;
+      padding: 10px 0;
+      row-gap: 9px;
       border-bottom: 1px solid var(--border);
     }
     .picker label { font-size: 18px; margin-right: 6px; }
     .picker select { margin: 0; }
     #new-model { color: #d8c8ff; background: #302544; border-color: #645086; }
+    .picker-tools {
+      display: grid;
+      grid-template-columns: 168px 178px 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+    .picker-tools label { position: relative; margin: 0; }
+    .picker-tools .icon { width: 18px; height: 18px; }
+    .picker-tools label .icon { position: absolute; left: 12px; pointer-events: none; }
+    .picker-tools select {
+      padding-left: 38px;
+      padding-right: 2px;
+      background: transparent;
+      color: #d4d1e0;
+      font-weight: 500;
+      font-size: 15px;
+    }
+    .picker-tools option { background: var(--page); }
+    #save-favorite { justify-self: end; }
+    .picker-tools button .icon { stroke: var(--accent); }
+    .picker-tools button:enabled:hover { background: #282038; }
     #settings, #storage-warning {
       margin-top: 10px;
       font-size: 15px;
@@ -163,7 +185,7 @@
       box-shadow: 0 20px 70px #0009;
     }
     dialog::backdrop { background: #08070ed9; }
-    #model-form { display: flex; flex-direction: column; max-height: 94dvh; }
+    dialog form { display: flex; flex-direction: column; max-height: 94dvh; }
     .card-bar {
       display: flex;
       align-items: center;
@@ -173,7 +195,42 @@
     .card-bar h2 { flex: 1; }
     #close-card { width: 46px; border: 0; }
     #delete-model { border: 0; padding-inline: 4px; }
-    #cancel-card { margin-left: auto; }
+    #cancel-card, #cancel-favorite { margin-left: auto; }
+    .card-tabs {
+      display: flex;
+      gap: 6px;
+      background: #0e0e16;
+      padding: 4px;
+      margin: 0 20px 14px;
+      border-radius: 12px;
+    }
+    .card-tabs button { flex: 1; background: transparent; color: #bbb7cc; }
+    .card-tabs button[aria-pressed="true"] { background: #35294e; color: #e3d6ff; }
+    .rating { display: flex; margin-top: 6px; }
+    .rating button { width: 46px; padding: 0; background: transparent; }
+    .rating .icon { width: 29px; height: 29px; stroke: var(--accent); stroke-width: 1.5; }
+    .rating .filled .icon { fill: var(--accent); }
+    #rating-label { font-weight: 600; }
+    #date-tested { background: #121119; }
+    .favorite-preview { margin: 0; }
+    .favorite-preview dt { font-size: 14px; font-weight: 600; color: #c8afff; }
+    .favorite-preview dd {
+      margin: 2px 0 12px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .favorite-preview dd:last-child { margin-bottom: 0; }
+    @media (min-width: 561px) {
+      .favorite-preview {
+        display: grid;
+        grid-template-columns: 144px 1fr;
+        gap: 10px;
+      }
+      .favorite-preview dd { margin: 0; }
+    }
+    #favorite-description { overflow-wrap: anywhere; }
+    #logbook h3 { margin: 0 0 10px; font-size: 17px; }
+    #no-favorite { font-size: 15px; color: #cbc6dc; }
     .card-fields {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -198,14 +255,32 @@
     #year { width: 84px; margin: 0; }
     .check { cursor: pointer; min-height: 46px; }
     input[type="checkbox"] { margin: 0; width: 21px; height: 21px; accent-color: var(--accent); }
+    @media (max-width: 859px) {
+      .picker-tools { gap: 8px; grid-template-columns: 158px 152px 1fr auto; }
+      .picker-tools button { padding-inline: 8px; }
+    }
+    @media (min-width: 681px) and (max-width: 745px) {
+      .picker-tools button .icon { display: none; }
+    }
     @media (max-width: 680px) {
       .picker { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px 0; }
       .picker select { grid-column: 1 / -1; }
       .picker button { padding-inline: 6px; }
+      .picker-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      #save-favorite { justify-self: stretch; }
+      .picker-tools:has(#save-favorite:disabled) button { display: none; }
+      .picker-tools select { padding-right: 0; }
+    }
+    @media (max-width: 420px) {
+      .picker-tools .icon { display: none; }
+      .picker-tools select { padding-left: 8px; }
     }
     @media (max-width: 560px) {
       dialog { width: 100%; border: 0; border-radius: 0; }
-      #model-form { height: 100dvh; max-height: none; }
+      dialog form { max-height: 100dvh; }
+      #model-form { height: 100dvh; }
+      .card-tabs { margin: 0 12px 8px; }
+      .card-tabs button { padding-inline: 6px; }
       .card-bar { padding: 8px 12px; gap: 6px; }
       .card-bar button { padding-inline: 9px; }
       .card-fields { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px; }
@@ -292,7 +367,7 @@
     }
     /* Keep the nine fields in view on common tablet sizes with the picker above. */
     @media (min-width: 681px) {
-      header .wrap { padding-block: clamp(15px, 5vh - 24px, 38px); }
+      header .wrap { padding-block: clamp(12px, 5vh - 28px, 38px); }
       .toolbar { margin-block: clamp(8px, 3vh - 16px, 22px); }
       .fields { row-gap: clamp(12px, 3vh - 11px, 28px); padding-bottom: 16px; }
       .fields textarea {
@@ -300,15 +375,16 @@
         padding-block: clamp(5px, 3vh - 17px, 13px);
         margin-top: 7px;
       }
-      .output { padding-block: clamp(12px, 3vh - 12px, 22px); }
-      .output textarea { height: clamp(76px, 10vh, 110px); padding-block: 10px; }
+      .output { padding-block: clamp(8px, 3vh - 16px, 22px); }
+      .output textarea { height: clamp(68px, 10vh - 8px, 110px); padding-block: 9px; }
     }
     @media (min-width: 681px) and (max-width: 859px) {
       header .wrap { padding-block: clamp(12px, 4vh - 29px, 30px); }
       .toolbar { margin-block: 1vh; }
-      .fields { row-gap: 1.6vh; padding-bottom: 20px; }
+      .fields { row-gap: 1.3vh; padding-bottom: 16px; }
       .fields textarea { height: clamp(60px, 12vh - 62px, 112px); padding-block: clamp(5px, 4vh - 35px, 13px); }
-      .output textarea { height: clamp(74px, 8vh, 116px); }
+      .output { padding-block: 10px; }
+      .output textarea { height: clamp(68px, 8vh - 10px, 116px); }
     }
     @media (max-height: 880px) {
       .card-fields { gap: 12px 16px; padding-block: 12px; }
@@ -438,6 +514,33 @@
         </svg>
         Edit model
       </button>
+      <div class="picker-tools full">
+        <label>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 9v6l-4 2v-8Z"/></svg>
+          <select id="status-filter" aria-label="Filter by status">
+            <option value="">All statuses</option>
+          </select>
+        </label>
+        <label>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 11h7M4 16h4M18 4v16m-4-4 4 4 4-4"/></svg>
+          <select id="sort" aria-label="Sort models by">
+            <option value="name">Name A–Z</option>
+            <option value="rating">Rating 5–1</option>
+          </select>
+        </label>
+        <button type="button" id="save-favorite" class="secondary" disabled>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 21 4 13C-2 6 6 0 12 6c6-6 14 0 8 7Z"/>
+          </svg>
+          Save as favorite
+        </button>
+        <button type="button" id="load-favorite" class="secondary" disabled>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+          </svg>
+          Load favorite
+        </button>
+      </div>
     </section>
 
     <section class="wrap" aria-labelledby="fields-title">
@@ -571,7 +674,7 @@
         <textarea id="negative" placeholder="Add tags to exclude, e.g. blur, watermark"></textarea>
       </div>
     </div>
-    <p class="wrap" id="settings" hidden><strong>Recommended settings</strong><span id="settings-note"></span></p>
+    <p class="wrap" id="settings" hidden><strong id="settings-title">Recommended settings</strong><span id="settings-note"></span></p>
     <p class="wrap" id="storage-warning" role="alert"></p>
     <div id="message" role="status"></div>
   </section>
@@ -584,7 +687,11 @@
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>
         </button>
       </div>
-      <div class="card-fields">
+      <div class="card-tabs" role="group" aria-label="Model card sections">
+        <button type="button" aria-controls="details" aria-pressed="true">Model details</button>
+        <button type="button" aria-controls="logbook" aria-pressed="false">Logbook</button>
+      </div>
+      <div id="details" class="card-fields">
         <div>
           <label for="model-name">Model name</label>
           <input id="model-name" name="name" required pattern=".*\S.*" title="Enter a model name" placeholder="e.g. Moonlit Forest">
@@ -626,10 +733,67 @@
         <label class="check"><input type="checkbox" name="vPred">V-Pred</label>
         <label class="check"><input type="checkbox" name="longPrompt">Long prompt</label>
       </div>
+      <div id="logbook" class="card-fields" hidden>
+        <div>
+          <label for="status">Status</label>
+          <select id="status" name="status">
+            <option>Untested</option>
+            <option>Works</option>
+            <option value="Needs VAE">Needs VAE (won't work on Mage)</option>
+            <option>Skip</option>
+          </select>
+        </div>
+        <div>
+          <label for="date-tested">Date tested</label>
+          <input id="date-tested" name="dateTested" readonly placeholder="Set when status changes">
+        </div>
+        <div>
+          <span id="rating-label">Rating</span>
+          <input type="hidden" name="rating" value="0">
+          <div class="rating" role="group" aria-labelledby="rating-label"></div>
+        </div>
+        <div>
+          <label for="best-for">Best for</label>
+          <input id="best-for" name="bestFor" placeholder="e.g. portraits, fantasy art">
+        </div>
+        <div class="full">
+          <label for="notes">Notes</label>
+          <textarea id="notes" name="notes" placeholder="What worked well? What would you change?"></textarea>
+        </div>
+        <section class="full recipe">
+          <h3>Favorite prompt</h3>
+          <p id="no-favorite">Use Save as favorite on the builder to keep one prompt for this model.</p>
+          <dl class="favorite-preview" id="saved-preview"></dl>
+        </section>
+      </div>
       <div class="card-bar">
         <button id="delete-model" class="secondary" type="button" hidden>Delete model</button>
         <button id="cancel-card" class="secondary" type="button">Cancel</button>
         <button type="submit">Save model</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="favorite" aria-labelledby="favorite-title">
+    <form id="favorite-form" autocomplete="off">
+      <div class="card-bar">
+        <h2 id="favorite-title">Save as favorite</h2>
+      </div>
+      <div class="card-fields">
+        <p class="full" id="favorite-description"></p>
+        <dl class="full recipe favorite-preview" id="current-preview"></dl>
+        <div>
+          <label for="seed">Seed (optional)</label>
+          <input id="seed" inputmode="numeric" placeholder="e.g. 123456789">
+        </div>
+        <div>
+          <label for="favorite-settings">Settings (optional)</label>
+          <input id="favorite-settings" placeholder="e.g. CFG 5, 28 steps">
+        </div>
+      </div>
+      <div class="card-bar">
+        <button id="cancel-favorite" class="secondary" type="button">Cancel</button>
+        <button id="confirm-favorite">Save favorite</button>
       </div>
     </form>
   </dialog>
@@ -642,12 +806,23 @@
     let messageTimer;
 
     const picker = document.getElementById('model');
+    const statusFilter = document.getElementById('status-filter');
+    const sort = document.getElementById('sort');
     const editButton = document.getElementById('edit-model');
     const card = document.getElementById('card');
     const form = document.getElementById('model-form');
     const controls = form.elements;
     const deleteButton = document.getElementById('delete-model');
     const storageWarning = document.getElementById('storage-warning');
+    const favoriteDialog = document.getElementById('favorite');
+    const saveFavorite = document.getElementById('save-favorite');
+    const loadFavorite = document.getElementById('load-favorite');
+    const seed = document.getElementById('seed');
+    const favoriteSettings = document.getElementById('favorite-settings');
+
+    for (const option of controls.status.options) {
+      statusFilter.add(new Option(option.value, option.value));
+    }
 
     // Keep the model recipes together. Anima has no automatic quality tags.
     const standard = 'masterpiece, best quality, absurdres';
@@ -682,25 +857,40 @@
     const promptKey = 'magePromptBuilder.prompt.v1';
     let models = [];
     let selected = null;
+    let favoriteLoaded = false;
     let storageReadable = true;
 
     function persist(key, value) {
       if (!storageReadable) return;
       try {
         localStorage.setItem(key, JSON.stringify(value));
+        return true;
       } catch {
         storageWarning.textContent = 'Chrome could not save changes. Check site storage before leaving this page.';
       }
     }
 
-    function savePrompt() {
+    function readInputs() {
       const inputs = {};
       for (const field of fields) inputs[field.id] = field.value;
+      return inputs;
+    }
+
+    function fillInputs(inputs) {
+      for (const field of fields) field.value = inputs?.[field.id] ?? '';
+    }
+
+    function savePrompt() {
       persist(promptKey, {
         modelId: selected?.id,
-        inputs,
+        inputs: readInputs(),
         negative: negative.value,
-        draft: card.open ? readCard() : undefined
+        statusFilter: statusFilter.value,
+        sort: sort.value,
+        favoriteLoaded,
+        favoriteDraft: favoriteDialog.open ? { seed: seed.value, settings: favoriteSettings.value } : undefined,
+        draft: card.open ? readCard() : undefined,
+        logbookOpen: card.open && !logbook.hidden
       });
     }
 
@@ -712,34 +902,82 @@
       positive.value = selected?.type === 'Anima' ? escapeAnima(text) : text;
     }
 
-    function selectModel(id, negativeText) {
+    function showSettings() {
+      const favorite = favoriteLoaded && selected?.favorite;
+      const note = favorite
+        ? [favorite.seed && 'Seed ' + favorite.seed, favorite.settings].filter(Boolean).join(' · ')
+        : '';
+      document.getElementById('settings-title').textContent = note ? 'Favorite' : 'Recommended settings';
+      document.getElementById('settings-note').textContent = note || selected?.settings || '';
+      document.getElementById('settings').hidden = !note && !selected?.settings.trim();
+    }
+
+    function selectModel(id, negativeText, useFavorite = false) {
       selected = models.find(model => model.id === id);
       picker.value = selected?.id ?? '';
       editButton.disabled = !selected;
+      saveFavorite.disabled = !selected;
+      loadFavorite.disabled = !selected?.favorite;
+      favoriteLoaded = useFavorite && !!selected?.favorite;
       const text = negativeText ?? selected?.negative ?? '';
       negative.value = selected?.type === 'Anima' ? escapeAnima(text) : text;
-      document.getElementById('settings').hidden = !selected?.settings.trim();
-      document.getElementById('settings-note').textContent = selected?.settings ?? '';
-      updatePrompt();
-    }
-
-    function refreshPicker() {
-      picker.options.length = 1;
-      for (const model of models) {
-        picker.add(new Option(model.name + ' — ' + model.type, model.id));
+      showSettings();
+      if (favoriteLoaded) {
+        // Keep the exact output even if the model's recipe changed since saving.
+        positive.value = selected.favorite.positive;
+        negative.value = selected.favorite.negative;
+      } else {
+        updatePrompt();
       }
     }
+
+    const compareNames = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+    function refreshPicker() {
+      const visible = models.filter(model => !statusFilter.value || model.status === statusFilter.value);
+      visible.sort((a, b) => {
+        const byRating = sort.value === 'rating' ? b.rating - a.rating : 0;
+        return byRating || compareNames.compare(a.name, b.name);
+      });
+      picker.options.length = 1;
+      picker.options[0].text = !visible.length && statusFilter.value ? 'No matching models' : 'No model';
+      for (const model of visible) {
+        const rating = model.rating ? ' · ' + model.rating + ' ★' : '';
+        picker.add(new Option(model.name + ' — ' + model.type + rating, model.id));
+      }
+      if (selected && visible.includes(selected)) picker.value = selected.id;
+    }
+
+    function changeList() {
+      refreshPicker();
+      if (selected && !picker.value) {
+        // Keep hand-edited text when a filter removes the active model.
+        const original = selected.type === 'Anima' ? escapeAnima(selected.negative) : selected.negative;
+        selectModel('', negative.value === original ? '' : negative.value);
+      }
+      savePrompt();
+    }
+    statusFilter.addEventListener('change', changeList);
+    sort.addEventListener('change', changeList);
 
     picker.addEventListener('change', () => {
       selectModel(picker.value);
       savePrompt();
     });
 
-    document.querySelector('.fields').addEventListener('input', () => {
+    function resumeEditing() {
+      if (favoriteLoaded) {
+        favoriteLoaded = false;
+        showSettings();
+      }
       updatePrompt();
+    }
+
+    document.querySelector('.fields').addEventListener('input', () => {
+      resumeEditing();
       savePrompt();
     });
     negative.addEventListener('input', () => {
+      if (favoriteLoaded) resumeEditing();
       if (selected?.type === 'Anima') {
         const text = negative.value;
         const escaped = escapeAnima(text);
@@ -752,6 +990,130 @@
       savePrompt();
     });
 
+    // A favorite stores the original fields as well as the two finished prompts.
+    function previewFavorite(id, favorite) {
+      const preview = document.getElementById(id);
+      preview.replaceChildren();
+      if (!favorite) return;
+      for (const [label, value] of [
+        ['Positive prompt', favorite.positive || '—'],
+        ['Negative prompt', favorite.negative || '—'],
+        ['Seed', favorite.seed],
+        ['Settings', favorite.settings]
+      ]) {
+        if (!value) continue;
+        const title = document.createElement('dt');
+        const text = document.createElement('dd');
+        title.textContent = label;
+        text.textContent = value;
+        preview.append(title, text);
+      }
+    }
+
+    function openFavorite(draft) {
+      const replacing = !!selected.favorite;
+      document.getElementById('favorite-description').textContent = replacing
+        ? 'This will replace the favorite for “' + selected.name + '”.'
+        : 'Save both prompts for “' + selected.name + '”.';
+      document.getElementById('confirm-favorite').textContent = replacing ? 'Replace favorite' : 'Save favorite';
+      previewFavorite('current-preview', { positive: positive.value, negative: negative.value });
+      seed.value = draft?.seed ?? '';
+      favoriteSettings.value = draft?.settings ?? '';
+      favoriteDialog.showModal();
+    }
+
+    function closeFavorite() {
+      favoriteDialog.close();
+      savePrompt();
+    }
+
+    saveFavorite.addEventListener('click', () => {
+      if (!positive.value && !negative.value.trim()) {
+        showMessage('Enter a prompt to save as a favorite.');
+        return;
+      }
+      openFavorite(favoriteLoaded ? selected.favorite : null);
+    });
+    document.getElementById('cancel-favorite').addEventListener('click', closeFavorite);
+    favoriteDialog.addEventListener('cancel', event => {
+      event.preventDefault();
+      closeFavorite();
+    });
+    favoriteDialog.addEventListener('input', savePrompt);
+    document.getElementById('favorite-form').addEventListener('submit', event => {
+      event.preventDefault();
+      selected.favorite = {
+        inputs: readInputs(),
+        positive: positive.value,
+        negative: negative.value,
+        seed: seed.value.trim(),
+        settings: favoriteSettings.value.trim()
+      };
+      const saved = persist(modelsKey, models);
+      loadFavorite.disabled = false;
+      favoriteLoaded = true;
+      showSettings();
+      closeFavorite();
+      showMessage(saved ? 'Favorite saved.' : 'Favorite available only until you leave this page.');
+    });
+    loadFavorite.addEventListener('click', () => {
+      fillInputs(selected.favorite.inputs);
+      selectModel(selected.id, undefined, true);
+      savePrompt();
+      showMessage('Favorite loaded.');
+    });
+
+    // Both sections belong to one model form and share Save and Cancel.
+    const logbook = document.getElementById('logbook');
+    const sections = document.querySelectorAll('.card-tabs button');
+    function showSection(id) {
+      for (const button of sections) {
+        const section = document.getElementById(button.getAttribute('aria-controls'));
+        section.hidden = section.id !== id;
+        button.setAttribute('aria-pressed', String(!section.hidden));
+      }
+    }
+    for (const button of sections) {
+      button.addEventListener('click', () => showSection(button.getAttribute('aria-controls')));
+    }
+    form.addEventListener('invalid', event => {
+      showSection(event.target.closest('.card-fields').id);
+    }, true);
+
+    function localDate() {
+      const now = new Date();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      return now.getFullYear() + '-' + month + '-' + day;
+    }
+
+    controls.status.addEventListener('input', () => {
+      const original = form.dataset.id ? selected : null;
+      const unchanged = controls.status.value === (original?.status ?? 'Untested');
+      controls.dateTested.value = unchanged ? original?.dateTested ?? '' : localDate();
+    });
+
+    const stars = document.querySelector('.rating');
+    function showRating(rating) {
+      controls.rating.value = rating;
+      for (const button of stars.children) {
+        button.classList.toggle('filled', Number(button.value) <= rating);
+        button.setAttribute('aria-pressed', String(Number(button.value) === rating));
+      }
+    }
+    for (let number = 1; number <= 5; number++) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.value = number;
+      button.setAttribute('aria-label', number + (number === 1 ? ' star' : ' stars'));
+      button.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 15 8.5 22 9.5 17 14.5 18.2 22 12 18.5 5.8 22 7 14.5 2 9.5 9 8.5Z"/></svg>';
+      button.addEventListener('click', () => {
+        showRating(Number(controls.rating.value) === number ? 0 : number);
+        savePrompt();
+      });
+      stars.append(button);
+    }
+
     // Edit a draft, keeping the saved card unchanged until Save model.
     function readCard() {
       const draft = { id: form.dataset.id };
@@ -759,6 +1121,7 @@
         if (!control.name) continue;
         draft[control.name] = control.type === 'checkbox' ? control.checked : control.value;
       }
+      draft.rating = Number(draft.rating);
       return draft;
     }
 
@@ -770,7 +1133,7 @@
         'No default tags. Anima escapes literal parentheses in both prompts.';
     }
 
-    function openCard(draft = {}) {
+    function openCard(draft = {}, showLogbook = false) {
       form.reset();
       form.dataset.id = draft.id ?? '';
       for (const control of controls) {
@@ -780,9 +1143,14 @@
       }
       document.getElementById('card-title').textContent = draft.id ? 'Edit model' : 'New model';
       deleteButton.hidden = !draft.id;
+      showRating(draft.rating ?? 0);
+      const favorite = draft.id ? selected.favorite : null;
+      document.getElementById('no-favorite').hidden = !!favorite;
+      previewFavorite('saved-preview', favorite);
+      showSection(showLogbook ? 'logbook' : 'details');
       previewRecipe();
       card.showModal();
-      document.querySelector('.card-fields').scrollTop = 0;
+      document.querySelector('#model-form .card-fields:not([hidden])').scrollTop = 0;
     }
 
     function closeCard() {
@@ -804,10 +1172,14 @@
       savePrompt();
     });
 
-    function applyModels(id, negativeText) {
+    function applyModels(id, negativeText, keepFavorite) {
       persist(modelsKey, models);
+      // A newly saved card should stay selected even if its status just changed.
+      if (id && statusFilter.value && statusFilter.value !== controls.status.value) {
+        statusFilter.value = '';
+      }
       refreshPicker();
-      selectModel(id, negativeText);
+      selectModel(id, negativeText, keepFavorite);
       closeCard();
     }
 
@@ -816,17 +1188,21 @@
       const model = readCard();
       model.name = model.name.trim();
       let keepNegative;
+      let keepFavorite = false;
       if (model.id) {
+        model.favorite = selected.favorite;
         // Editing an unrelated setting should not erase a custom negative prompt.
         if (model.negative === selected.negative && model.type === selected.type) {
           keepNegative = negative.value;
+          keepFavorite = favoriteLoaded && model.triggers === selected.triggers &&
+            model.extra === selected.extra && qualityTags(model) === qualityTags(selected);
         }
         models = models.map(item => item.id === model.id ? model : item);
       } else {
         model.id = crypto.randomUUID?.() ?? String(Date.now());
         models.push(model);
       }
-      applyModels(model.id, keepNegative);
+      applyModels(model.id, keepNegative, keepFavorite);
     });
 
     deleteButton.addEventListener('click', () => {
@@ -843,12 +1219,17 @@
           Object.hasOwn(recipes, model.type) && typeof model.settings === 'string')) {
           throw new Error('Invalid model cards');
         }
-        models = saved;
+        // Older model cards have no logbook. Don't rewrite them just for opening the page.
+        models = saved.map(model => ({ status: 'Untested', rating: 0, ...model }));
+        statusFilter.value = prompt.statusFilter ?? '';
+        sort.value = prompt.sort ?? 'name';
         refreshPicker();
-        for (const field of fields) field.value = prompt.inputs?.[field.id] ?? '';
-        selectModel(prompt.modelId, prompt.negative);
+        fillInputs(prompt.inputs);
+        selectModel(prompt.modelId, prompt.negative, prompt.favoriteLoaded);
         if (prompt.draft && (!prompt.draft.id || prompt.draft.id === selected?.id)) {
-          openCard(prompt.draft);
+          openCard(prompt.draft, prompt.logbookOpen);
+        } else if (selected && prompt.favoriteDraft) {
+          openFavorite(prompt.favoriteDraft);
         }
       } catch {
         storageReadable = false;
