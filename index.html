@@ -72,6 +72,18 @@
       gap: 8px;
     }
     .toolbar { margin: clamp(12px, 2.4vh, 28px) 0 clamp(12px, 2vh, 24px); }
+    .toolbar h2 { margin-right: auto; }
+    .toolbar .tool { background: #241f32; color: #d8c8ff; border-color: #483b63; }
+    #lora-count { font-size: 13px; font-variant-numeric: tabular-nums; }
+    @media (max-width: 680px) {
+      .toolbar { display: grid; grid-template-columns: auto auto; }
+      .toolbar #clear { grid-area: 1 / 2; justify-self: end; }
+      .toolbar .tool { padding-inline: 8px; }
+    }
+    @media (max-width: 390px) {
+      .toolbar .tool { gap: 5px; font-size: 14px; }
+      .toolbar .tool .icon { display: none; }
+    }
     button {
       flex: none;
       justify-content: center;
@@ -164,13 +176,14 @@
     #save-favorite { justify-self: end; }
     .picker-tools button .icon { stroke: var(--accent); }
     .picker-tools button:enabled:hover { background: #282038; }
-    #settings, #storage-warning {
+    .reminders { display: flex; flex-wrap: wrap; gap: 0 22px; }
+    .reminders p, #storage-warning {
       margin-top: 10px;
       font-size: 15px;
       overflow-wrap: anywhere;
       color: #d4cde6;
     }
-    #settings strong { color: var(--accent); margin-right: 8px; }
+    .reminders strong { color: var(--accent); margin-right: 8px; }
     #settings-note { white-space: pre-wrap; }
     #storage-warning:empty { display: none; }
     dialog {
@@ -255,6 +268,68 @@
     #year { width: 84px; margin: 0; }
     .check { cursor: pointer; min-height: 46px; }
     input[type="checkbox"] { margin: 0; width: 21px; height: 21px; accent-color: var(--accent); }
+
+    /* Prompt tools */
+    .fields > div { position: relative; }
+    .weight-button {
+      position: absolute;
+      top: -13px;
+      right: 0;
+      min-height: 44px;
+      padding: 0 4px;
+      gap: 5px;
+      font-size: 14px;
+      background: transparent;
+      color: var(--accent);
+    }
+    .weight-button:enabled:hover { border-color: transparent; }
+    .weight-button.has-weights { color: #e4d7ff; text-decoration: underline; text-underline-offset: 4px; }
+    .tool-window {
+      display: flex;
+      flex-direction: column;
+      max-height: 94dvh;
+    }
+    .tool-list { display: block; padding-block: 4px; }
+    .tool-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding-block: 12px;
+    }
+    .tool-row + .tool-row { border-top: 1px solid var(--border); }
+    .tool-row > :first-child {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .tool-row small { display: block; font-size: 14px; color: #bdb9ce; margin-top: 3px; }
+    .tool-row .preset {
+      display: block;
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 16px;
+      color: #d8c8ff;
+      background: #282038;
+    }
+    .tool-row .preset small { font-weight: 400; }
+    .tool-row button { padding-inline: 12px; }
+    .tool-row .step { width: 46px; font-size: 23px; }
+    .tool-row output { width: 40px; text-align: center; font-variant-numeric: tabular-nums; }
+    .tool-row .weighted { color: var(--accent); font-weight: 650; }
+    .tool-row .remove { color: #d8c8ff; background: #302544; border-color: #645086; }
+    .tool-hint { color: #c3bfd2; font-size: 15px; }
+    #library-hint { margin: 0 22px 14px; }
+    #library-new, #entry-cancel { margin-left: auto; }
+    #entry-delete { padding-inline: 8px; border-color: transparent; }
+    #weights { width: min(510px, 94vw); }
+    #preset-inputs, #lora-inputs { display: contents; }
+    @media (max-width: 420px) {
+      .tool-row { gap: 5px; }
+      .tool-row button { padding-inline: 8px; }
+      .tool-row .step { width: 44px; }
+      .tool-row output { width: 32px; }
+      #library-hint { margin: 0 14px 12px; }
+    }
     @media (max-width: 859px) {
       .picker-tools { gap: 8px; grid-template-columns: 158px 152px 1fr auto; }
       .picker-tools button { padding-inline: 8px; }
@@ -396,7 +471,7 @@
     @media (max-width: 680px) and (max-height: 730px) {
       .output { padding-block: 6px; }
       .prompts { row-gap: 4px; }
-      #settings { margin-top: 4px; font-size: 14px; }
+      .reminders p { margin-top: 4px; font-size: 14px; }
     }
     @media (max-height: 570px) {
       .output { padding-block: 6px; }
@@ -546,6 +621,18 @@
     <section class="wrap" aria-labelledby="fields-title">
       <div class="toolbar">
         <h2 id="fields-title">Prompt fields</h2>
+        <button id="presets" class="tool" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 4a4 4 0 0 1 0 8m2 3a6 6 0 0 1 4 6"/>
+          </svg>
+          Character presets
+        </button>
+        <button id="loras" class="tool" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h4m4 0h8M4 17h8m4 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="14" cy="17" r="2.5"/>
+          </svg>
+          LoRAs <span id="lora-count">0/5</span>
+        </button>
         <button id="clear" class="secondary" type="button">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="m3 13 10-10a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3L11 21H8l-5-5a2 2 0 0 1 0-3ZM8 8l8 8M10 21h11"/>
@@ -674,7 +761,10 @@
         <textarea id="negative" placeholder="Add tags to exclude, e.g. blur, watermark"></textarea>
       </div>
     </div>
-    <p class="wrap" id="settings" hidden><strong id="settings-title">Recommended settings</strong><span id="settings-note"></span></p>
+    <div class="wrap reminders">
+      <p id="settings" hidden><strong id="settings-title">Recommended settings</strong><span id="settings-note"></span></p>
+      <p id="lora-settings" hidden><strong>LoRAs</strong><span id="lora-summary"></span></p>
+    </div>
     <p class="wrap" id="storage-warning" role="alert"></p>
     <div id="message" role="status"></div>
   </section>
@@ -798,6 +888,65 @@
     </form>
   </dialog>
 
+  <dialog id="weights" aria-labelledby="weight-title">
+    <div class="tool-window">
+      <div class="card-bar">
+        <h2 id="weight-title">Tag weights</h2>
+        <button type="button" id="weight-done">Done</button>
+      </div>
+      <div id="weight-list" class="card-fields tool-list"></div>
+      <p class="card-bar tool-hint">Set a tag to 1.0 to remove its weight.</p>
+    </div>
+  </dialog>
+
+  <dialog id="library" aria-labelledby="library-title">
+    <div class="tool-window">
+      <div class="card-bar">
+        <h2 id="library-title">Character presets</h2>
+        <button id="library-done" class="secondary" type="button">Done</button>
+      </div>
+      <p class="tool-hint" id="library-hint"></p>
+      <div id="library-list" class="card-fields tool-list"></div>
+      <div class="card-bar">
+        <button type="button" id="library-new">New preset</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="entry" aria-labelledby="entry-title">
+    <form id="entry-form" autocomplete="off">
+      <div class="card-bar"><h2 id="entry-title">New preset</h2></div>
+      <div class="card-fields">
+        <div class="full">
+          <label for="entry-name" id="entry-label">Preset name</label>
+          <input id="entry-name" required pattern=".*\S.*" title="Enter a name">
+        </div>
+        <div id="preset-inputs">
+          <p class="full tool-hint">Only filled fields will replace tags in your prompt. Leave other fields blank.</p>
+        </div>
+        <div id="lora-inputs" hidden>
+          <div class="full">
+            <label for="lora-triggers">Trigger words</label>
+            <textarea id="lora-triggers" placeholder="Comma-separated tags"></textarea>
+          </div>
+          <div class="full">
+            <label for="lora-strength">Recommended strength</label>
+            <input id="lora-strength" inputmode="decimal" placeholder="e.g. 0.8">
+          </div>
+          <div class="full">
+            <label for="lora-notes">Notes</label>
+            <textarea id="lora-notes" placeholder="What works well with this LoRA?"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="card-bar">
+        <button id="entry-delete" class="secondary" type="button">Delete</button>
+        <button id="entry-cancel" class="secondary" type="button">Cancel</button>
+        <button id="entry-save">Save preset</button>
+      </div>
+    </form>
+  </dialog>
+
   <script>
     const fields = document.querySelectorAll('.fields textarea');
     const positive = document.getElementById('positive');
@@ -855,6 +1004,11 @@
     // Save the small working prompt separately from the collection of cards.
     const modelsKey = 'magePromptBuilder.models.v1';
     const promptKey = 'magePromptBuilder.prompt.v1';
+    const libraryKey = 'magePromptBuilder.library.v1';
+    const maxLoras = 5;
+    let library = { presets: [], loras: [] };
+    let activeLoras = [];
+    let weights = {};
     let models = [];
     let selected = null;
     let favoriteLoaded = false;
@@ -880,10 +1034,20 @@
       for (const field of fields) field.value = inputs?.[field.id] ?? '';
     }
 
+    // Favorites are snapshots. Later edits to weights or LoRA cards must not change them.
+    function restoreTools(source) {
+      weights = structuredClone(source.weights ?? {});
+      activeLoras = (source.loras ?? []).slice(0, maxLoras);
+      refreshWeightButtons();
+    }
+
     function savePrompt() {
       persist(promptKey, {
         modelId: selected?.id,
         inputs: readInputs(),
+        weights,
+        loras: activeLoras,
+        entryDraft: entryDialog.open ? readEntry() : undefined,
         negative: negative.value,
         statusFilter: statusFilter.value,
         sort: sort.value,
@@ -894,12 +1058,48 @@
       });
     }
 
-    // Read tags in spec order, ignoring empty entries between commas.
+    // Use the tag and its occurrence so duplicates can be adjusted independently.
+    function splitTags(text) {
+      return text.split(',').map(tag => tag.trim()).filter(Boolean);
+    }
+
+    function fieldTags(text) {
+      const seen = new Map();
+      return splitTags(text).map(tag => {
+        const index = seen.get(tag) ?? 0;
+        seen.set(tag, index + 1);
+        return { tag, key: index + ':' + tag };
+      });
+    }
+
+    function matchingWeights(text, values) {
+      const result = {};
+      for (const { key } of fieldTags(text)) {
+        if (values?.[key]) result[key] = values[key];
+      }
+      return result;
+    }
+
+    // Escape literal text first. Only the buttons can add weight parentheses to Anima.
+    function formatTag(tag, tenths = 10) {
+      const text = selected?.type === 'Anima' ? escapeAnima(tag) : tag;
+      return tenths === 10 ? text : '(' + text + ':' + (tenths / 10).toFixed(1) + ')';
+    }
+
     function updatePrompt() {
       const parts = selected ? [selected.triggers, qualityTags(selected), selected.extra] : [];
-      for (const field of fields) parts.push(field.value);
-      const text = parts.join(',').split(',').map(tag => tag.trim()).filter(Boolean).join(', ');
-      positive.value = selected?.type === 'Anima' ? escapeAnima(text) : text;
+      for (const lora of activeLoras) parts.push(lora.triggers);
+      const result = splitTags(parts.join(',')).map(tag => formatTag(tag));
+      for (const field of fields) {
+        for (const { tag, key } of fieldTags(field.value)) {
+          result.push(formatTag(tag, weights[field.id]?.[key]));
+        }
+      }
+      positive.value = result.join(', ');
+    }
+
+    function loraSummary(cards) {
+      return cards.map(item => item.name + ' (' + (item.strength || 'strength unspecified') + ')').join(' · ');
     }
 
     function showSettings() {
@@ -910,6 +1110,9 @@
       document.getElementById('settings-title').textContent = note ? 'Favorite' : 'Recommended settings';
       document.getElementById('settings-note').textContent = note || selected?.settings || '';
       document.getElementById('settings').hidden = !note && !selected?.settings.trim();
+      document.getElementById('lora-count').textContent = activeLoras.length + '/' + maxLoras;
+      document.getElementById('lora-settings').hidden = !activeLoras.length;
+      document.getElementById('lora-summary').textContent = loraSummary(activeLoras);
     }
 
     function selectModel(id, negativeText, useFavorite = false) {
@@ -972,7 +1175,10 @@
       updatePrompt();
     }
 
-    document.querySelector('.fields').addEventListener('input', () => {
+    document.querySelector('.fields').addEventListener('input', event => {
+      const field = event.target;
+      weights[field.id] = matchingWeights(field.value, weights[field.id]);
+      refreshWeightButtons();
       resumeEditing();
       savePrompt();
     });
@@ -999,7 +1205,8 @@
         ['Positive prompt', favorite.positive || '—'],
         ['Negative prompt', favorite.negative || '—'],
         ['Seed', favorite.seed],
-        ['Settings', favorite.settings]
+        ['Settings', favorite.settings],
+        ['LoRAs', loraSummary(favorite.loras ?? [])]
       ]) {
         if (!value) continue;
         const title = document.createElement('dt');
@@ -1016,7 +1223,7 @@
         ? 'This will replace the favorite for “' + selected.name + '”.'
         : 'Save both prompts for “' + selected.name + '”.';
       document.getElementById('confirm-favorite').textContent = replacing ? 'Replace favorite' : 'Save favorite';
-      previewFavorite('current-preview', { positive: positive.value, negative: negative.value });
+      previewFavorite('current-preview', { positive: positive.value, negative: negative.value, loras: activeLoras });
       seed.value = draft?.seed ?? '';
       favoriteSettings.value = draft?.settings ?? '';
       favoriteDialog.showModal();
@@ -1044,6 +1251,8 @@
       event.preventDefault();
       selected.favorite = {
         inputs: readInputs(),
+        weights: structuredClone(weights),
+        loras: activeLoras.slice(),
         positive: positive.value,
         negative: negative.value,
         seed: seed.value.trim(),
@@ -1058,6 +1267,7 @@
     });
     loadFavorite.addEventListener('click', () => {
       fillInputs(selected.favorite.inputs);
+      restoreTools(selected.favorite);
       selectModel(selected.id, undefined, true);
       savePrompt();
       showMessage('Favorite loaded.');
@@ -1211,6 +1421,280 @@
       applyModels('');
     });
 
+    // Tag weights stay in integer tenths to avoid rounding errors at 1.0.
+    const weightDialog = document.getElementById('weights');
+    const weightList = document.getElementById('weight-list');
+    const weightButtons = new Map();
+    const fieldName = field => field.labels[0].textContent.trim();
+
+    function action(label, onClick, className = 'secondary') {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = className;
+      button.textContent = label;
+      button.addEventListener('click', onClick);
+      return button;
+    }
+
+    function toolRow() {
+      const row = document.createElement('div');
+      row.className = 'tool-row';
+      return row;
+    }
+
+    function refreshWeightButtons() {
+      for (const [field, button] of weightButtons) {
+        button.hidden = !splitTags(field.value).length;
+        button.classList.toggle('has-weights', !!Object.keys(weights[field.id] ?? {}).length);
+      }
+    }
+
+    function openWeights(field) {
+      document.getElementById('weight-title').textContent = fieldName(field) + ' weights';
+      weightList.replaceChildren();
+      const values = weights[field.id] ??= {};
+      for (const { tag, key } of fieldTags(field.value)) {
+        const row = toolRow();
+        const name = document.createElement('span');
+        const value = document.createElement('output');
+        const minus = action('−', () => adjust(-1), 'secondary step');
+        const plus = action('+', () => adjust(1), 'secondary step');
+        minus.setAttribute('aria-label', 'Decrease weight for ' + tag);
+        plus.setAttribute('aria-label', 'Increase weight for ' + tag);
+        function display() {
+          const tenths = values[key] ?? 10;
+          name.textContent = formatTag(tag, tenths);
+          value.textContent = (tenths / 10).toFixed(1);
+          value.classList.toggle('weighted', tenths !== 10);
+          minus.disabled = tenths <= 5;
+          plus.disabled = tenths >= 15;
+        }
+        function adjust(step) {
+          const next = Math.max(5, Math.min(15, (values[key] ?? 10) + step));
+          if (next === 10) delete values[key];
+          else values[key] = next;
+          display();
+          refreshWeightButtons();
+          resumeEditing();
+          savePrompt();
+        }
+        display();
+        row.append(name, minus, value, plus);
+        weightList.append(row);
+      }
+      weightDialog.showModal();
+      weightList.scrollTop = 0;
+    }
+
+    document.getElementById('weight-done').addEventListener('click', () => weightDialog.close());
+    for (const field of fields) {
+      const button = action('± Weight', () => openWeights(field), 'weight-button');
+      button.hidden = true;
+      button.setAttribute('aria-label', 'Adjust weights for ' + fieldName(field));
+      button.setAttribute('aria-haspopup', 'dialog');
+      weightButtons.set(field, button);
+      field.after(button);
+    }
+
+    // Character presets and LoRAs share a list and an editor, separate from model cards.
+    const libraryDialog = document.getElementById('library');
+    const libraryList = document.getElementById('library-list');
+    const entryDialog = document.getElementById('entry');
+    const entryForm = document.getElementById('entry-form');
+    const entryName = document.getElementById('entry-name');
+    const presetInputs = document.getElementById('preset-inputs');
+    const presetFields = new Map();
+    let libraryKind;
+    let editing;
+
+    for (const field of fields) {
+      const container = document.createElement('div');
+      const label = document.createElement('label');
+      const input = document.createElement('textarea');
+      input.id = 'preset-' + field.id;
+      label.htmlFor = input.id;
+      label.textContent = fieldName(field);
+      presetFields.set(field.id, input);
+      container.append(label, input);
+      presetInputs.append(container);
+    }
+
+    function applyPreset(preset) {
+      for (const field of fields) {
+        if (!preset.inputs[field.id]) continue;
+        field.value = preset.inputs[field.id];
+        weights[field.id] = { ...preset.weights[field.id] };
+      }
+      refreshWeightButtons();
+      resumeEditing();
+      savePrompt();
+      libraryDialog.close();
+      showMessage('Applied “' + preset.name + '”.');
+    }
+
+    function changeLoras(next) {
+      if (next.length > maxLoras) return;
+      activeLoras = next;
+      resumeEditing();
+      showSettings();
+      savePrompt();
+      renderLibrary();
+    }
+
+    function renderLibrary() {
+      const presets = libraryKind === 'presets';
+      const entries = library[libraryKind];
+      const limit = activeLoras.length === maxLoras;
+      document.getElementById('library-title').textContent = presets ? 'Character presets' :
+        'LoRAs · ' + activeLoras.length + '/' + maxLoras;
+      document.getElementById('library-new').textContent = presets ? 'New preset' : 'New LoRA';
+      let hint = 'Tap a preset to fill just the fields it contains.';
+      if (!presets) hint = limit ? 'Remove a LoRA before adding another.' :
+        'Add up to five. Trigger words follow the order you add them.';
+      document.getElementById('library-hint').textContent = hint;
+      libraryList.replaceChildren();
+
+      // A loaded favorite can still contain a snapshot of a deleted LoRA.
+      const snapshots = presets ? [] : activeLoras.filter(item => !entries.some(entry => entry.id === item.id));
+      if (!entries.length && !snapshots.length) {
+        const empty = document.createElement('p');
+        empty.className = 'tool-row';
+        empty.textContent = presets ? 'No character presets yet.' : 'No LoRAs yet.';
+        libraryList.append(empty);
+      }
+      for (const entry of [...entries, ...snapshots]) {
+        const row = toolRow();
+        const summary = document.createElement('small');
+        if (presets) {
+          const apply = action(entry.name, () => applyPreset(entry), 'preset');
+          summary.textContent = Object.values(entry.inputs).join(', ');
+          apply.append(summary);
+          row.append(apply);
+        } else {
+          const active = activeLoras.find(item => item.id === entry.id);
+          const item = active ?? entry;
+          const info = document.createElement('div');
+          const name = document.createElement('strong');
+          name.textContent = item.name;
+          summary.textContent = [item.strength && 'Strength ' + item.strength, item.triggers].filter(Boolean).join(' · ');
+          info.append(name, summary);
+          const toggle = action(active ? 'Remove' : 'Add', () => {
+            changeLoras(active ? activeLoras.filter(lora => lora.id !== entry.id) : [...activeLoras, entry]);
+          }, active ? 'remove' : '');
+          toggle.disabled = !active && limit;
+          row.append(info, toggle);
+        }
+        if (!snapshots.includes(entry)) {
+          const edit = action('Edit', () => openEntry(entry));
+          edit.setAttribute('aria-label', 'Edit ' + entry.name);
+          row.append(edit);
+        }
+        libraryList.append(row);
+      }
+    }
+
+    function openLibrary(kind) {
+      libraryKind = kind;
+      renderLibrary();
+      libraryDialog.showModal();
+      libraryList.scrollTop = 0;
+    }
+    for (const kind of ['presets', 'loras']) {
+      document.getElementById(kind).addEventListener('click', () => openLibrary(kind));
+    }
+    document.getElementById('library-done').addEventListener('click', () => libraryDialog.close());
+    document.getElementById('library-new').addEventListener('click', () => openEntry());
+
+    function openEntry(entry) {
+      const preset = libraryKind === 'presets';
+      const noun = preset ? 'preset' : 'LoRA';
+      editing = entry ?? { inputs: readInputs(), weights };
+      entryForm.reset();
+      entryName.setCustomValidity('');
+      entryName.value = entry?.name ?? '';
+      document.getElementById('entry-title').textContent = (entry?.id ? 'Edit ' : 'New ') + noun;
+      document.getElementById('entry-label').textContent = preset ? 'Preset name' : 'LoRA name';
+      document.getElementById('entry-save').textContent = 'Save ' + noun;
+      document.getElementById('entry-delete').hidden = !entry?.id;
+      presetInputs.hidden = !preset;
+      document.getElementById('lora-inputs').hidden = preset;
+      if (preset) {
+        for (const [id, input] of presetFields) input.value = editing.inputs[id] ?? '';
+      } else {
+        document.getElementById('lora-triggers').value = entry?.triggers ?? '';
+        document.getElementById('lora-strength').value = entry?.strength ?? '';
+        document.getElementById('lora-notes').value = entry?.notes ?? '';
+      }
+      entryDialog.showModal();
+      entryForm.querySelector('.card-fields').scrollTop = 0;
+    }
+
+    function readEntry() {
+      const entry = { id: editing.id, name: entryName.value };
+      if (libraryKind === 'presets') {
+        entry.inputs = {};
+        entry.weights = {};
+        for (const [id, input] of presetFields) {
+          if (!splitTags(input.value).length) continue;
+          entry.inputs[id] = input.value;
+          entry.weights[id] = matchingWeights(input.value, editing.weights[id]);
+        }
+      } else {
+        entry.triggers = document.getElementById('lora-triggers').value;
+        entry.strength = document.getElementById('lora-strength').value;
+        entry.notes = document.getElementById('lora-notes').value;
+      }
+      return { kind: libraryKind, entry };
+    }
+
+    function closeEntry() {
+      entryDialog.close();
+      savePrompt();
+    }
+
+    function commitEntry(entry) {
+      const list = library[libraryKind];
+      if (!entry) {
+        library[libraryKind] = list.filter(item => item.id !== editing.id);
+      } else if (editing.id) {
+        library[libraryKind] = list.map(item => item.id === editing.id ? entry : item);
+      } else {
+        entry.id = crypto.randomUUID?.() ?? String(Date.now());
+        list.push(entry);
+      }
+      persist(libraryKey, library);
+      closeEntry();
+      if (libraryKind === 'loras' && activeLoras.some(item => item.id === editing.id)) {
+        changeLoras(activeLoras.map(item => item.id === editing.id ? entry : item).filter(Boolean));
+      } else {
+        renderLibrary();
+      }
+    }
+
+    entryForm.addEventListener('input', () => {
+      entryName.setCustomValidity('');
+      savePrompt();
+    });
+    entryForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const { entry } = readEntry();
+      entry.name = entry.name.trim();
+      if (entry.inputs && !Object.keys(entry.inputs).length) {
+        entryName.setCustomValidity('Fill in at least one tag field for this preset.');
+        entryName.reportValidity();
+        return;
+      }
+      commitEntry(entry);
+    });
+    document.getElementById('entry-delete').addEventListener('click', () => {
+      if (confirm('Delete “' + editing.name + '” from this browser?')) commitEntry(null);
+    });
+    document.getElementById('entry-cancel').addEventListener('click', closeEntry);
+    entryDialog.addEventListener('cancel', event => {
+      event.preventDefault();
+      closeEntry();
+    });
+
     function restore() {
       try {
         const saved = JSON.parse(localStorage.getItem(modelsKey) ?? '[]');
@@ -1225,11 +1709,23 @@
         sort.value = prompt.sort ?? 'name';
         refreshPicker();
         fillInputs(prompt.inputs);
+        restoreTools(prompt);
         selectModel(prompt.modelId, prompt.negative, prompt.favoriteLoaded);
+        // Load the separate library after restoring existing models and working fields.
+        const storedLibrary = JSON.parse(localStorage.getItem(libraryKey) ?? 'null');
+        if (storedLibrary) {
+          if (!Array.isArray(storedLibrary.presets) || !Array.isArray(storedLibrary.loras)) {
+            throw new Error('Invalid presets or LoRAs');
+          }
+          library = storedLibrary;
+        }
         if (prompt.draft && (!prompt.draft.id || prompt.draft.id === selected?.id)) {
           openCard(prompt.draft, prompt.logbookOpen);
         } else if (selected && prompt.favoriteDraft) {
           openFavorite(prompt.favoriteDraft);
+        } else if (prompt.entryDraft) {
+          openLibrary(prompt.entryDraft.kind);
+          openEntry(prompt.entryDraft.entry);
         }
       } catch {
         storageReadable = false;
@@ -1270,9 +1766,10 @@
     }
 
     document.getElementById('clear').addEventListener('click', () => {
-      const hasText = selected || negative.value || Array.from(fields).some(field => field.value);
-      if (hasText && confirm('Clear the fields and both prompts? Your saved models will stay.')) {
-        for (const field of fields) field.value = '';
+      const hasText = selected || activeLoras.length || negative.value || Array.from(fields).some(field => field.value);
+      if (hasText && confirm('Clear both prompts, weights and active LoRAs? Saved models, presets and LoRA cards will stay.')) {
+        fillInputs({});
+        restoreTools({});
         selectModel('');
         savePrompt();
       }
